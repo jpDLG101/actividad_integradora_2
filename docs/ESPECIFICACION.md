@@ -70,11 +70,28 @@ A B C D A
 - Parte 2: `A B C D A` = 16 + 18 + 7 + 32 = 73 km. Las otras dos rutas posibles cuestan 89 (`A B D C A`) y 116 (`A C B D A`).
 - Parte 3: lo que sale de `A` es 48 + 12 + 18 = 78, y sí se puede mandar todo hasta `D`.
 
+### Salida esperada de `examples/entrada2.txt` (Parte 1, calculada a mano)
+
+Cinco colonias; las distancias `0` (por ejemplo `A-C` o `B-D`) significan que no se puede cablear entre ellas.
+
+```text
+(A,B)
+(B,C)
+(C,E)
+(D,E)
+```
+
+- Desde `A`: `B` cuesta 4 y `E` 9; entra `B`.
+- Desde `{A, B}`: `C` cuesta 3 (vía `B`); entra `C`.
+- Desde `{A, B, C}`: `E` baja a 2 (vía `C`) y `D` cuesta 6; entra `E`.
+- Desde `{A, B, C, E}`: `D` baja a 5 (vía `E`); entra `D`. Total: 4 + 3 + 2 + 5 = 14 km.
+
 ## Supuestos
 1. Una distancia `0` fuera de la diagonal significa que no se puede meter cable entre esas colonias.
-2. La matriz de capacidades es **dirigida**: `capacidad[i][j]` puede ser distinta de `capacidad[j][i]`.
-3. Nodo inicial (fuente) = `A` (índice 0); nodo final (destino) = la última colonia (índice `N-1`).
-4. Internamente todo es 0-indexed; se convierte a letras solo al imprimir.
+2. Si el grafo de distancias no es conexo, la Parte 1 solo cablea las colonias alcanzables desde `A`.
+3. La matriz de capacidades es **dirigida**: `capacidad[i][j]` puede ser distinta de `capacidad[j][i]`.
+4. Nodo inicial (fuente) = `A` (índice 0); nodo final (destino) = la última colonia (índice `N-1`).
+5. Internamente todo es 0-indexed; se convierte a letras solo al imprimir.
 
 ## Restricciones
 - Solo algoritmos vistos en clase: Prim (técnica avara) para la Parte 1, ramificación y poda para la Parte 2, Ford-Fulkerson para la Parte 3, vueltas izquierda/derecha y diagramas de Voronoi para la Parte 4.
