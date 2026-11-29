@@ -52,7 +52,9 @@ Una línea con la ruta más corta que visita cada colonia exactamente una vez y 
 Una línea con el valor del flujo máximo de información del nodo inicial (`A`) al nodo final (la última colonia).
 
 ### Parte 4: centrales
-Lista de polígonos; cada polígono es una lista de puntos `(x,y)`. El formato exacto se define cuando se vea el tema en clase.
+Un polígono de Voronoi por central, uno por línea, en el orden de entrada, con vértices en sentido antihorario y 2 decimales: `[(x1,y1), (x2,y2), ...]`. Las regiones se recortan con la caja de `(min_x - 100, min_y - 100)` a `(max_x + 100, max_y + 100)` de las centrales.
+
+Si se pasa un segundo archivo con nuevas contrataciones (un par `(x,y)` por línea), después de los polígonos se imprime una línea por contratación: `(x,y) -> (cx,cy)` con su central más cercana.
 
 ### Salida esperada del ejemplo (Partes 1 a 3, calculada a mano)
 
@@ -75,5 +77,5 @@ A B C D A
 4. Internamente todo es 0-indexed; se convierte a letras solo al imprimir.
 
 ## Restricciones
-- Solo algoritmos vistos en clase: Prim (técnica avara) para la Parte 1, ramificación y poda para la Parte 2, Ford-Fulkerson para la Parte 3.
+- Solo algoritmos vistos en clase: Prim (técnica avara) para la Parte 1, ramificación y poda para la Parte 2, Ford-Fulkerson para la Parte 3, vueltas izquierda/derecha y diagramas de Voronoi para la Parte 4.
 - Sin librerías externas, solo biblioteca estándar.
