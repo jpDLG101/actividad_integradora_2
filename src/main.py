@@ -3,6 +3,7 @@ import sys
 from io_utils import leer_entrada, letra
 from cableado import cableado_optimo
 from ruta import ruta_mas_corta
+from flujo import flujo_maximo
 
 
 def main():
@@ -22,6 +23,9 @@ def main():
         print("No existe ruta")
     else:
         print(" ".join(letra(colonia) for colonia in ruta))
+
+    # Parte 3: flujo maximo de A a la ultima colonia
+    print(flujo_maximo(capacidades, 0, n - 1))
 
 
 if __name__ == "__main__":
