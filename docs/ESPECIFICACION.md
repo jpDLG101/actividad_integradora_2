@@ -70,7 +70,7 @@ A B C D A
 - Parte 2: `A B C D A` = 16 + 18 + 7 + 32 = 73 km. Las otras dos rutas posibles cuestan 89 (`A B D C A`) y 116 (`A C B D A`).
 - Parte 3: lo que sale de `A` es 48 + 12 + 18 = 78, y sí se puede mandar todo hasta `D`.
 
-### Salida esperada de `examples/entrada2.txt` (Parte 1, calculada a mano)
+### Salida esperada de `examples/entrada2.txt` (Partes 1 a 3, calculada a mano)
 
 Cinco colonias; las distancias `0` (por ejemplo `A-C` o `B-D`) significan que no se puede cablear entre ellas.
 
@@ -79,12 +79,32 @@ Cinco colonias; las distancias `0` (por ejemplo `A-C` o `B-D`) significan que no
 (B,C)
 (C,E)
 (D,E)
+A B C D E A
+13
 ```
 
 - Desde `A`: `B` cuesta 4 y `E` 9; entra `B`.
 - Desde `{A, B}`: `C` cuesta 3 (vía `B`); entra `C`.
 - Desde `{A, B, C}`: `E` baja a 2 (vía `C`) y `D` cuesta 6; entra `E`.
 - Desde `{A, B, C, E}`: `D` baja a 5 (vía `E`); entra `D`. Total: 4 + 3 + 2 + 5 = 14 km.
+- Parte 2: `A` y `B` solo tienen dos vecinos cada uno, así que la ruta tiene que usar `E-A`, `A-B` y `B-C`, y de `C` solo queda pasar por `D` para llegar a `E`. El único ciclo es `A B C D E A` = 4 + 3 + 6 + 5 + 9 = 27 km (su reverso `A E D C B A` cuesta lo mismo, pero se encuentra después).
+- Parte 3: por `A -> E` pasan 8; por `A -> B -> C` pasan 5 (`B -> C` solo deja 5), de los cuales 4 van directo a `E` y 1 por `C -> D -> E`. Total: 13, que es lo mismo que el corte `{A, B}`: 8 (`A -> E`) + 5 (`B -> C`).
+
+### Salida esperada de `examples/entrada3.txt` (Partes 1 a 3, calculada a mano)
+
+Caso sin ruta y sin flujo: `D` solo tiene camino con `A`, y en capacidades nadie le puede mandar datos a `D`.
+
+```text
+(A,B)
+(B,C)
+(A,D)
+No existe ruta
+0
+```
+
+- Parte 1: desde `A` entra `B` (3); `C` baja a 2 (vía `B`) y entra; `D` solo se conecta con `A` (4). Total: 3 + 2 + 4 = 9 km.
+- Parte 2: `D` tiene un solo vecino, así que se puede llegar a `D` pero no salir hacia otra colonia: no hay ciclo que visite todas.
+- Parte 3: la columna de `D` en capacidades es toda 0, así que ninguna colonia le puede mandar información y el flujo es 0.
 
 ## Supuestos
 1. Una distancia `0` fuera de la diagonal significa que no se puede meter cable entre esas colonias.
@@ -92,6 +112,7 @@ Cinco colonias; las distancias `0` (por ejemplo `A-C` o `B-D`) significan que no
 3. La matriz de capacidades es **dirigida**: `capacidad[i][j]` puede ser distinta de `capacidad[j][i]`.
 4. Nodo inicial (fuente) = `A` (índice 0); nodo final (destino) = la última colonia (índice `N-1`).
 5. Internamente todo es 0-indexed; se convierte a letras solo al imprimir.
+6. Con una sola colonia (`N = 1`) no hay ruta del repartidor, porque no existe la arista de `A` a `A` (la diagonal es 0); se imprime `No existe ruta`. El flujo es 0 porque la fuente y el destino son la misma colonia.
 
 ## Restricciones
 - Solo algoritmos vistos en clase: Prim (técnica avara) para la Parte 1, ramificación y poda para la Parte 2, Ford-Fulkerson para la Parte 3, vueltas izquierda/derecha y diagramas de Voronoi para la Parte 4.
