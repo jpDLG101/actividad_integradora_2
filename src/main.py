@@ -6,6 +6,7 @@ from ruta import ruta_mas_corta
 from flujo import flujo_maximo
 
 
+#funcion main: complejidad O(N!), porque la ruta con ramificacion y poda domina sobre la lectura O(N^2), Prim O(N^2) y Ford-Fulkerson O(N^2 * F)
 def main():
     if len(sys.argv) < 2:
         print("Uso: python3 src/main.py <archivo_de_entrada>")
