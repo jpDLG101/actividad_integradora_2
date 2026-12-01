@@ -22,4 +22,12 @@ Para comprobar que sí funcionaba, revisé a mano los ejemplos y, con ayuda de G
 
 ## Fabian Zahir Fuentes González — A01569349
 
-_Pendiente._
+Me tocó la Parte 4, que decide a qué central se conecta una nueva contratación, y cerrar la documentación y el entregable. Trabajé sobre las partes que dejaron Jp y Ricky, usando la lista de coordenadas que ya devuelve `leer_entrada`. En esta parte no importa que haya el mismo número de centrales y colonias, porque las centrales se manejan como puntos independientes.
+
+La idea de Voronoi es dividir el plano en zonas donde una central es la más cercana. Para construir cada zona se empieza con una caja y se va recortando con la mediatriz entre esa central y cada una de las demás. El producto cruz permite saber qué puntos están a la izquierda de la recta, que es el lado que se conserva. Cuando una arista cruza la mediatriz, se calcula la intersección y se agrega ese punto al polígono. Así se mantienen los vértices en sentido antihorario y luego se puede revisar si una contratación está dentro usando el mismo producto cruz.
+
+Hubo que resolver qué hacer con los puntos fuera de la caja y con los empates. La caja solo sirve para representar las regiones infinitas con polígonos finitos, así que una casa fuera de ella sigue necesitando una respuesta. En ese caso se comparan las distancias al cuadrado. Se hace lo mismo cuando el punto está en una frontera donde el redondeo puede afectar la orientación. Solo se cambia la mejor central si la distancia es estrictamente menor, para que siempre gane la primera cuando hay empate.
+
+La construcción cuesta O(n³), porque para cada una de las n centrales se recorta contra las otras y cada polígono puede tener O(n) vértices. Una consulta puede revisar todos los polígonos y cuesta O(n²). Por eso los polígonos se calculan una sola vez y se reutilizan para las contrataciones. Es importante distinguir este n del N de colonias, porque no siempre son iguales y la complejidad de las cuatro partes depende de datos diferentes.
+
+Usé Codex como apoyo para implementar, revisar y documentar esta parte. La verificación incluyó el ejemplo del enunciado, empates, centrales repetidas y colineales, puntos exteriores y 100 diagramas con semilla fija, comparando las consultas contra una búsqueda directa por distancias. Se revisó que las Partes 1 a 3 conservaran sus resultados en las tres entradas del equipo. Al integrar el proyecto, me quedó más claro por qué conviene separar los algoritmos de la lectura y la impresión: pude agregar la parte geométrica sin cambiar los módulos de mis compañeros.
