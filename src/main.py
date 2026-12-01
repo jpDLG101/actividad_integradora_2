@@ -1,15 +1,16 @@
 import sys
 
-from io_utils import leer_entrada, letra
+from io_utils import leer_entrada, leer_contrataciones, letra
 from cableado import cableado_optimo
 from ruta import ruta_mas_corta
 from flujo import flujo_maximo
+from centrales import poligonos_voronoi, central_mas_cercana
 
 
-#funcion main: complejidad O(N!), porque la ruta con ramificacion y poda domina sobre la lectura O(N^2), Prim O(N^2) y Ford-Fulkerson O(N^2 * F)
+#funcion main: complejidad O(N! + N^2 * (F + 1) + n^3 + C * n^2), suma de las cuatro partes y C consultas para n centrales
 def main():
-    if len(sys.argv) < 2:
-        print("Uso: python3 src/main.py <archivo_de_entrada>")
+    if len(sys.argv) not in (2, 3):
+        print("Uso: python3 src/main.py <archivo_de_entrada> [archivo_de_contrataciones]")
         sys.exit(1)
 
     n, distancias, capacidades, centrales = leer_entrada(sys.argv[1])
@@ -27,6 +28,17 @@ def main():
 
     # Parte 3: flujo maximo de A a la ultima colonia
     print(flujo_maximo(capacidades, 0, n - 1))
+
+    # Parte 4: regiones de Voronoi y consultas opcionales
+    poligonos = poligonos_voronoi(centrales)
+    for poligono in poligonos:
+        print("[" + ", ".join(f"({x:.2f},{y:.2f})" for x, y in poligono) + "]")
+
+    if len(sys.argv) == 3:
+        for punto in leer_contrataciones(sys.argv[2]):
+            indice = central_mas_cercana(centrales, poligonos, punto)
+            cx, cy = centrales[indice]
+            print(f"({punto[0]},{punto[1]}) -> ({cx},{cy})")
 
 
 if __name__ == "__main__":
