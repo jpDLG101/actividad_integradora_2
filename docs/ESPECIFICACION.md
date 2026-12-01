@@ -9,6 +9,14 @@ python3 src/main.py examples/entrada1.txt
 
 El archivo de entrada se recibe como primer argumento (`sys.argv[1]`).
 
+Requiere Python 3.10 o superior. Para consultar nuevas contrataciones:
+
+```bash
+python3 src/main.py examples/entrada1.txt examples/contrataciones1.txt
+```
+
+El segundo archivo es opcional (`sys.argv[2]`) y contiene un par de coordenadas enteras `(x,y)` por línea. Se toleran espacios y líneas en blanco. Un archivo sin pares no agrega líneas a la salida.
+
 ## Entrada
 En este orden (se toleran líneas en blanco y espacios extra):
 
@@ -56,7 +64,7 @@ Un polígono de Voronoi por central, uno por línea, en el orden de entrada, con
 
 Si se pasa un segundo archivo con nuevas contrataciones (un par `(x,y)` por línea), después de los polígonos se imprime una línea por contratación: `(x,y) -> (cx,cy)` con su central más cercana.
 
-### Salida esperada del ejemplo (Partes 1 a 3, calculada a mano)
+### Salida esperada del ejemplo completo
 
 ```text
 (A,B)
@@ -64,7 +72,15 @@ Si se pasa un segundo archivo con nuevas contrataciones (un par `(x,y)` por lín
 (C,D)
 A B C D A
 78
+[(366.88,600.00), (100.00,600.00), (100.00,262.50), (311.54,315.38), (350.84,343.46)]
+[(100.00,0.00), (416.67,0.00), (311.54,315.38), (100.00,262.50)]
+[(416.67,0.00), (620.00,0.00), (620.00,286.36), (350.84,343.46), (311.54,315.38)]
+[(620.00,286.36), (620.00,600.00), (366.88,600.00), (350.84,343.46)]
+(480,400) -> (520,480)
+(150,150) -> (300,100)
 ```
+
+Las dos últimas líneas aparecen solo cuando se proporciona `examples/contrataciones1.txt`. La caja de este ejemplo va de `(100,0)` a `(620,600)`. Cada polígono tiene el índice de su central de entrada. Se admite una rotación cíclica del vértice inicial siempre que los puntos y el sentido antihorario coincidan.
 
 - Parte 1: `A-B` (16) + `B-C` (18) + `C-D` (7) = 41 km.
 - Parte 2: `A B C D A` = 16 + 18 + 7 + 32 = 73 km. Las otras dos rutas posibles cuestan 89 (`A B D C A`) y 116 (`A C B D A`).
@@ -113,6 +129,10 @@ No existe ruta
 4. Nodo inicial (fuente) = `A` (índice 0); nodo final (destino) = la última colonia (índice `N-1`).
 5. Internamente todo es 0-indexed; se convierte a letras solo al imprimir.
 6. Con una sola colonia (`N = 1`) no hay ruta del repartidor, porque no existe la arista de `A` a `A` (la diagonal es 0); se imprime `No existe ruta`. El flujo es 0 porque la fuente y el destino son la misma colonia.
+7. `N >= 1`. Las distancias y capacidades son enteras no negativas. La cantidad `n` de centrales es independiente de `N`: puede haber colonias sin central y colonias con varias.
+8. Una lista vacía de centrales no imprime polígonos. Consultar una contratación exige al menos una central. Una sola central tiene como región toda la caja ampliada 100 unidades por lado.
+9. En una frontera de Voronoi o fuera de la caja se comparan distancias al cuadrado para confirmar la central más cercana. En empate gana el índice menor de entrada. Centrales repetidas comparten región y se prefiere la primera.
+10. Los cálculos de vértices usan punto flotante. Para pertenencia se tolera un error de `1e-9` escalado por el tamaño de cada arista. Los puntos próximos a una frontera dentro de esa tolerancia se resuelven por distancias sin tolerancia. Redondear a dos decimales afecta solo la impresión, no las consultas.
 
 ## Restricciones
 - Solo algoritmos vistos en clase: Prim (técnica avara) para la Parte 1, ramificación y poda para la Parte 2, Ford-Fulkerson para la Parte 3, vueltas izquierda/derecha y diagramas de Voronoi para la Parte 4.

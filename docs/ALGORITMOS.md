@@ -59,7 +59,43 @@ Explorar en orden alfabético y actualizar solo con `<` hace que, en un empate, 
 
 Total: 18 + 12 + 32 + 16 = 78. Después de eso todas las aristas que salen de `A` quedan en 0 (48 + 12 + 18 = 78), así que no hay más caminos.
 
-**Complejidad:** O(N² · F) tiempo, donde `F` es el valor del flujo máximo. Cada DFS cuesta O(N²) porque visita cada colonia a lo más una vez y recorre su fila de la matriz, y cada camino aumenta el flujo en al menos 1 (las capacidades son enteras), así que hay a lo más `F` caminos. Espacio auxiliar O(N²) por la matriz residual.
+**Complejidad:** O(N² · F) tiempo para los aumentos, donde `F` es el valor del flujo máximo. Cada DFS cuesta O(N²) porque visita cada colonia a lo más una vez y recorre su fila de la matriz, y cada camino aumenta el flujo en al menos 1 (las capacidades son enteras), así que hay a lo más `F` caminos. Incluyendo la copia inicial y la última búsqueda fallida, la cota es O(N² · (F + 1)), incluso cuando `F = 0`. Espacio auxiliar O(N²) por la matriz residual.
+
+## 4. Centrales con diagramas de Voronoi (Parte 4)
+
+**Problema:** decidir qué central está más cerca geográficamente de una nueva contratación. No se supone una central por colonia. En esta parte `n` cuenta centrales y `C` cuenta consultas, mientras que `N` sigue contando las colonias de las matrices.
+
+**Idea:** construir una región de Voronoi para cada central. Cada región contiene los puntos que están igual o más cerca de esa central que de todas las demás. La mediatriz entre dos centrales divide el plano en dos semiplanos: se conserva el lado donde está la central de la región. La intersección de todos esos semiplanos es convexa. Para obtener polígonos finitos, se recorta dentro de la caja que amplía 100 unidades los mínimos y máximos de las coordenadas.
+
+El producto cruz `orientacion(p,q,r) = (qx-px)(ry-py) - (qy-py)(rx-px)` indica izquierda si es positivo, derecha si es negativo y colinealidad si es cero. La mediatriz dirigida del punto medio `m` hacia `m + (-(yj-yi), xj-xi)` deja la central `i` a la izquierda.
+
+**Cómo funciona:**
+1. Calcular la caja y ordenar sus vértices en sentido antihorario: abajo izquierda, abajo derecha, arriba derecha y arriba izquierda.
+2. Para cada central `i`, empezar una copia de la caja y recorrer las otras centrales `j`. Si las coordenadas coinciden, se omite ese recorte porque comparten región.
+3. Calcular el punto medio y la dirección de la mediatriz. Recorrer cada arista `p -> q` del polígono y conservar `p` si su orientación es mayor o igual a cero.
+4. Si las orientaciones tienen signos opuestos, insertar la intersección. Con `s_p` y `s_q` como orientaciones, `t = s_p / (s_p - s_q)` y la intersección es `p + t(q-p)`. Un vértice que ya está sobre la recta se conserva sin duplicarlo.
+5. Guardar la región de `i` después de todos los recortes. El orden antihorario se conserva porque se recorren las aristas en su orden original.
+6. Para una contratación, recorrer los polígonos y verificar que quede a la izquierda de todas las aristas. Una tolerancia escalada por el tamaño de la arista absorbe el error de redondeo.
+7. Si está fuera de la caja o en una frontera numéricamente ambigua, confirmar con distancias al cuadrado. Se actualiza la mejor central solo con `<`, para que en empate gane el índice menor.
+
+**Ejemplo (entrada del enunciado):** las centrales son `(200,500)`, `(300,100)`, `(450,150)` y `(520,480)`. La caja va de `(100,0)` a `(620,600)`. Al recortarla con las mediatrices se obtienen los cuatro polígonos de `ESPECIFICACION.md`. La contratación `(480,400)` pertenece a la cuarta región y se conecta a `(520,480)`; su distancia al cuadrado es 8,000. La contratación `(150,150)` pertenece a la segunda y se conecta a `(300,100)`; su distancia al cuadrado es 25,000. Ninguna otra central está más cerca en esos casos.
+
+**Complejidad de construcción:** O(n³) tiempo: `n` regiones, hasta `n - 1` mediatrices por región y hasta O(n) vértices en cada recorte. Un recorte de un polígono convexo por un semiplano agrega a lo más un vértice neto; por eso la caja inicial de cuatro vértices llega a O(n). Espacio auxiliar O(n) para la región en proceso y el recorte, sin contar la salida. Con la cota por región, los polígonos almacenados ocupan hasta O(n²).
+
+**Complejidad de consulta:** O(n²) tiempo en el peor caso, porque puede revisar `n` polígonos de hasta O(n) aristas; el respaldo por distancias cuesta O(n) y no cambia la cota. Espacio auxiliar O(1). Construir una vez y resolver `C` contrataciones cuesta O(n³ + C · n²). `orientacion` cuesta O(1).
+
+## Resumen
+
+El espacio auxiliar no incluye los datos de entrada ni los resultados devueltos. En particular, las matrices de entrada ya ocupan O(N²).
+
+| Algoritmo | Problema que resuelve | Tiempo | Espacio auxiliar |
+|---|---|---|---|
+| Prim | Cableado mínimo | O(N²) | O(N) |
+| Ramificación y poda | Ruta del repartidor | O(N!), peor caso | O(N) |
+| Ford-Fulkerson con DFS | Flujo máximo entero F | O(N² · (F + 1)) | O(N²) |
+| Voronoi por recortes | Regiones y C consultas de central | O(n³ + C · n²) | O(n), más salida de hasta O(n²) |
+
+El programa completo tarda O(N! + N² · (F + 1) + n³ + C · n²). La parte dominante depende de `N`, `n`, `F` y `C`; no siempre es la ruta.
 
 ## Notas de posiciones
 Internamente las colonias son índices 0-indexed; se convierten a letras (`0 -> A`) solo al imprimir.
